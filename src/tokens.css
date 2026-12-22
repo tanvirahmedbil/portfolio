@@ -1,0 +1,24 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem;
+  --text-title: clamp(1.375rem, 0.9vw + 1rem, 1.875rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.4375rem);
+  --text-section: clamp(2.5rem, 4.2vw + 0.75rem, 5rem); --text-display: clamp(3.25rem, 8vw + 0.375rem, 8.75rem);
+  --text-statement: clamp(1.875rem, 3.3vw + 0.5rem, 3.875rem); --text-figure: clamp(min(5.5rem, 23vw), 15.4vw, 14.5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 240ms; --dur-long: 900ms; --dur-count: 1600ms;
+  --container: 1408px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 128px; --section-gap: 176px; --section-gap-l: 224px;
+  --nav-height: 72px;
+  --z-base: 1; --z-raised: 10; --z-sticky-nav: 300; --z-toast: 500;
+  --color-paper: oklch(96.4% 0.004 85); --color-paper-2: oklch(99.1% 0.002 85); --color-paper-3: oklch(92.6% 0.006 85);
+  --color-ink: oklch(21.6% 0.006 56); --color-ink-2: oklch(38% 0.01 56); --color-muted: oklch(48% 0.012 56);
+  --color-rule: oklch(86% 0.007 75); --color-field: oklch(27% 0.008 56); --color-on-ink: oklch(97% 0.004 85); --color-on-ink-2: oklch(82% 0.012 80);
+  --color-accent: oklch(76.6% 0.168 67); --color-accent-ink: oklch(21.6% 0.006 56); --color-accent-ink-2: oklch(30% 0.035 60); --color-accent-deep: oklch(69% 0.158 64); --color-focus: oklch(48% 0.12 55);
+  --color-glass: oklch(97.6% 0.004 85 / 0.72); --color-glass-solid: oklch(97.6% 0.004 85 / 0.97); --color-glass-edge: oklch(100% 0.001 85 / 0.7); --color-scrim: oklch(18% 0.006 56 / 0.62);
+  --font-display: "Playfair Display", ui-serif, Georgia, serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 32px; --radius-media: 24px; --radius-small: 12px; --radius-pill: 999px;
+  --shadow-card: 0 1px 2px oklch(30% 0.02 60 / 0.05), 0 24px 60px -24px oklch(30% 0.02 60 / 0.18);
+  --shadow-media: 0 2px 4px oklch(30% 0.02 60 / 0.05), 0 48px 96px -32px oklch(30% 0.03 60 / 0.28);
+  --tracking-display: -0.025em; --display-weight: 600;
+}
+@media (max-width: 60rem) { :root { --gutter: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 144px; --nav-height: 64px; --radius-card: 24px; --radius-media: 16px; } }
+@media (max-width: 40rem) { :root { --gutter: 20px; --section-gap-s: 80px; --section-gap: 104px; --section-gap-l: 112px; --gap-columns: 16px; --space-3xl: 72px; } }
