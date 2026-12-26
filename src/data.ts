@@ -107,11 +107,15 @@ export const reelFigures = [
   { value: '$11,000', label: 'monthly salary saved by workflow automation' },
 ]
 
-export const jobs = [
+export const jobs: { role: string; company: string; period: string; location?: string; highlights: string[] }[] = [
   {
-    role: 'Search Engine Marketing Manager & Key Account Manager', company: 'Bizcope',
-    period: 'November 2022 - Present', location: 'Dhaka, Bangladesh',
-    highlights: ['Leading SEO strategy development & team motivation', 'On-page optimization, technical audits & mobile optimization', 'Running & optimizing Google Ads campaigns', 'Location-based SEO & Google Business Profile optimization', 'Content strategy for AI-based search & LLM visibility', 'Data analysis & insightful reporting for clients']
+    role: 'Assistant Manager, Marketing', company: 'Alif Group',
+    period: '2026 - Present', highlights: []
+  },
+  {
+    role: 'Search Engine Marketing Team Lead & Key Account Manager', company: 'Bizcope',
+    period: 'November 2022 - December 2026', location: 'Dhaka, Bangladesh',
+    highlights: ['Led SEO strategy development & team motivation', 'On-page optimization, technical audits & mobile optimization', 'Ran & optimized Google Ads campaigns', 'Location-based SEO & Google Business Profile optimization', 'Content strategy for AI-based search & LLM visibility', 'Data analysis & insightful reporting for clients']
   },
   {
     role: 'Digital Marketing Executive', company: 'Britainn Digital',

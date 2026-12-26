@@ -9,8 +9,8 @@ export function Experience() {
           {jobs.map(job => (
             <li key={job.company} className="job">
               <h3>{job.role}</h3>
-              <p className="job__meta"><strong>{job.company}</strong><span>{job.period}</span><span>{job.location}</span></p>
-              <ul className="ticks">{job.highlights.map(h => <li key={h}>{h}</li>)}</ul>
+              <p className="job__meta"><strong>{job.company}</strong><span>{job.period}</span>{job.location && <span>{job.location}</span>}</p>
+              {job.highlights.length > 0 && <ul className="ticks">{job.highlights.map(h => <li key={h}>{h}</li>)}</ul>}
             </li>
           ))}
         </ol>
