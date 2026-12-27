@@ -1,29 +1,25 @@
-import { useEffect } from 'react'
-import { trackDotFlight } from './motion'
 import Nav from './sections/Nav'
 import Hero from './sections/Hero'
-import Film from './sections/Film'
 import Proof from './sections/Proof'
 import Work from './sections/Work'
+import Hire from './sections/Hire'
 import Growth from './sections/Growth'
-import { Education, Experience, Skills } from './sections/Background'
+import Background from './sections/Background'
 import { Contact, FAQ } from './sections/Closing'
 
+// The page is markup only. It is rendered once, at build time; enhance.ts adds the motion and the controls.
 export default function App() {
-  useEffect(() => trackDotFlight(), [])
   return (
     <>
       <a className="skip" href="#portfolio">Skip to the work</a>
       <Nav />
       <main>
         <Hero />
-        <Film />
         <Proof />
         <Work />
+        <Hire />
         <Growth />
-        <Experience />
-        <Education />
-        <Skills />
+        <Background />
         <FAQ />
         <Contact />
       </main>

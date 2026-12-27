@@ -20,5 +20,7 @@ if (hero) {
   html = html.replace('</title>', `</title>\n    <link rel="preload" as="image" href="${src}" imagesrcset="${srcset}" imagesizes="${sizes}" fetchpriority="high" />`)
 }
 fs.writeFileSync(indexPath, html)
+fs.cpSync(path.join(ssrDir, 'assets'), path.join(root, 'dist', 'assets'), { recursive: true })
+for (const [, file] of html.matchAll(/["' ]\/(assets\/[^"' ]+)/g)) if (!fs.existsSync(path.join(root, 'dist', file))) throw new Error(`prerender: ${file} is used on the page but missing from dist`)
 fs.rmSync(ssrDir, { recursive: true, force: true })
 console.log('prerender: dist/index.html now contains the rendered page')

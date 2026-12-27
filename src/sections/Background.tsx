@@ -1,57 +1,29 @@
-import { edu, groups, jobs } from '../data'
+import { duties, stints, type Stint } from '../data'
+import { Ask, vars } from '../shared'
 
-export function Experience() {
-  return (
-    <section id="experience" className="experience">
-      <div className="wrap split">
-        <h2 className="split__head">Where I’ve worked</h2>
-        <ol className="jobs">
-          {jobs.map(job => (
-            <li key={job.company} className="job">
-              <h3>{job.role}</h3>
-              <p className="job__meta"><strong>{job.company}</strong><span>{job.period}</span>{job.location && <span>{job.location}</span>}</p>
-              {job.highlights.length > 0 && <ul className="ticks">{job.highlights.map(h => <li key={h}>{h}</li>)}</ul>}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
+const YEARS = Array.from({ length: 13 }, (_, i) => 2014 + i)
+const KIND: Record<NonNullable<Stint['kind']>, string> = { now: ' stint--now', study: ' stint--right', school: ' stint--right stint--school' }
 
-export function Education() {
+export default function Background() {
   return (
-    <section id="education" className="education">
-      <div className="wrap split">
-        <h2 className="split__head">Academic background</h2>
-        <ul className="degrees">
-          {edu.map(e => (
-            <li key={e.school} className="rise">
-              <h3>{e.degree}</h3>
-              <p>{e.school}</p>
-              <p className="degrees__result">{e.result}</p>
-              <p className="degrees__year">{e.period}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-export function Skills() {
-  return (
-    <section id="skills" className="skills">
+    <section className="path" id="experience" aria-labelledby="q-experience">
       <div className="wrap">
-        <h2 className="rise">Expertise and tools</h2>
-        <dl className="skills__rows">
-          {groups.map((g, i) => (
-            <div key={g.label} className={`skills__row rise${i === 0 ? ' skills__row--core' : ''}`}>
-              <dt>{g.label}</dt>
-              <dd><ul>{g.items.map(item => <li key={item}>{item}</li>)}</ul></dd>
+        <Ask of="experience" />
+        <div className="years">
+          <div className="years__axis" aria-hidden="true">{YEARS.map(y => <span key={y}>{y}</span>)}</div>
+          {stints.map(s => (
+            <div key={s.title} id={s.id} className={`stint${s.kind ? KIND[s.kind] : ''}`}>
+              <div className="stint__text" style={{ gridColumn: s.text }}><h3>{s.title}</h3><p>{s.when}</p></div>
+              <div className="stint__bar" style={{ gridColumn: s.bar }} />
             </div>
           ))}
-        </dl>
+        </div>
+        <div className="path__foot">
+          {duties.map((d, i) => (
+            <div key={d.title} className="up" style={vars({ i })}><h3>{d.title}</h3><ul>{d.items.map(x => <li key={x}>{x}</li>)}</ul></div>
+          ))}
+        </div>
+        <p className="path__also up">Beyond search: international client management, team leadership, project management, problem solving, critical thinking and learning fast.</p>
       </div>
     </section>
   )

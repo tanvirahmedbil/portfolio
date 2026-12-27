@@ -1,5 +1,7 @@
-import { Download, Facebook, Linkedin, Plus, Twitter } from 'lucide-react'
 import { faqs } from '../data'
+import { Icon } from '../icons'
+import { Ask, vars } from '../shared'
+import { CV, EMAIL } from '../site'
 
 export function FAQ() {
   const schema = {
@@ -8,17 +10,14 @@ export function FAQ() {
     mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   }
   return (
-    <section id="faq" className="faq">
+    <section className="faq" id="faq" aria-labelledby="q-faq">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <div className="wrap split">
-        <div className="split__head">
-          <h2>Questions clients ask</h2>
-          <p className="lead">About working with a Dhaka-based SEO &amp; Google Ads specialist.</p>
-        </div>
-        <div className="qa">
-          {faqs.map(f => (
-            <details key={f.q}>
-              <summary><h3>{f.q}</h3><Plus size={22} aria-hidden="true" /></summary>
+      <div className="wrap">
+        <Ask of="faq" />
+        <div className="faq__list">
+          {faqs.map((f, i) => (
+            <details key={f.q} className="up" style={vars({ i })} open={i === 0} {...{ name: 'faq' }}>
+              <summary><h3>{f.q}</h3><span className="round" aria-hidden="true"><Icon name="plus" /></span></summary>
               <p>{f.a}</p>
             </details>
           ))}
@@ -28,32 +27,34 @@ export function FAQ() {
   )
 }
 
-const socials = [
-  { icon: Linkedin, href: 'https://www.linkedin.com/in/tanvir-ahmed-37287a173/', label: 'LinkedIn' },
-  { icon: Twitter, href: 'https://twitter.com/TanvirAhmed_seo', label: 'Twitter' },
-  { icon: Facebook, href: 'https://facebook.com/tanvirahmeddm/', label: 'Facebook' },
+const STRIPES = [18, 9, 30, 16, 42, 26, 38, 54, 48, 66, 60, 78, 88, 100]
+const LINKS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tanvir-ahmed-37287a173/' },
+  { label: 'X', href: 'https://twitter.com/TanvirAhmed_seo' },
+  { label: 'Facebook', href: 'https://facebook.com/tanvirahmeddm/' },
 ]
 
 export function Contact() {
   return (
-    <section id="contact" className="contact">
-      <div className="contact__panel">
-        <div className="wrap contact__inner">
-          <h2>Let’s work together</h2>
-          <p className="lead">Ready to boost your search visibility and drive measurable results? Let’s connect and discuss your project.</p>
-          <a className="contact__mail" href="mailto:tanvirahmed.mt@gmail.com">tanvirahmed.mt@gmail.com</a>
-          <div className="contact__foot">
-            <a className="btn btn--ink" href="/Tanvir_Ahmed_CV_Resume.pdf" download><Download size={18} aria-hidden="true" /> Download my resume</a>
-            <a className="contact__link" href="tel:+8801730699144">+8801730699144</a>
-            <ul className="contact__social">
-              {socials.map(s => (
-                <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><s.icon size={20} aria-hidden="true" /></a></li>
-              ))}
-            </ul>
-            <p className="contact__legal" suppressHydrationWarning>© {new Date().getFullYear()} Md. Tanvir Ahmed</p>
+    <>
+      <div className="stripes" aria-hidden="true">{STRIPES.map((h, i) => <i key={i} style={vars({ h: `${h}%`, i })} />)}</div>
+      <section className="end on-field" id="contact" aria-labelledby="q-contact">
+        <div className="wrap">
+          <Ask of="contact" />
+          <a className="answer up" href={`mailto:${EMAIL}`}>Email me.</a>
+          <div className="end__row">
+            <p className="end__mail">{`${EMAIL} `}<button type="button" className="btn btn--line" id="copy">Copy address</button></p>
+            <a className="btn btn--go" href={CV} download><Icon name="download" />Get my résumé</a>
           </div>
+          <footer className="end__foot">
+            <p>© <span id="year">{new Date().getFullYear()}</span> Md. Tanvir Ahmed, Dhaka</p>
+            <ul>
+              <li><a href="tel:+8801730699144">+8801730699144</a></li>
+              {LINKS.map(l => <li key={l.label}><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
+            </ul>
+          </footer>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

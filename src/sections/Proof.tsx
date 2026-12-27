@@ -1,26 +1,23 @@
-import type { CSSProperties } from 'react'
-import { reelFigures } from '../data'
-
-const statement = 'For 5+ years I’ve run SEO and Google Ads from inside agencies: 45+ projects in 6+ countries, from furniture brands in Bangladesh to local services in Massachusetts.'
-const words = statement.split(' ')
+import { Ask, vars } from '../shared'
 
 export default function Proof() {
   return (
-    <section className="proof" aria-label="Track record">
+    <section className="sums" id="numbers" aria-labelledby="q-numbers">
       <div className="wrap">
-        <p className="statement" style={{ '--n': words.length } as CSSProperties}>
-          {words.map((w, i) => (
-            <span key={i} style={{ '--i': i } as CSSProperties}>{w}{i < words.length - 1 ? ' ' : ''}</span>
-          ))}
-        </p>
-        <dl className="figures">
-          {reelFigures.map(f => (
-            <div key={f.value} className="rise">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Ask of="numbers" />
+        <div className="sums__lead">
+          <p className="answer up" data-roll="">0 to 7,000</p>
+          <p className="up">monthly organic traffic in 14 months</p>
+        </div>
+        <div className="sums__pair">
+          <div><p className="answer up" data-roll="">$18,600</p><p className="up">spent on PPC campaigns in one month</p></div>
+          <div><p className="answer up" data-roll="">$11,000</p><p className="up">monthly salary saved by workflow automation</p></div>
+        </div>
+        <ul className="sums__row">
+          <li className="up"><b className="answer">5+</b> years in search</li>
+          <li className="up" style={vars({ i: 1 })}><b className="answer">45+</b> projects</li>
+          <li className="up" style={vars({ i: 2 })}><b className="answer">6+</b> countries</li>
+        </ul>
       </div>
     </section>
   )

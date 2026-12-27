@@ -1,109 +1,61 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { Plus } from 'lucide-react'
-import { leads, moreProjects, projects, type Lead, type Project } from '../data'
-import { prefersStill } from '../motion'
+import { projects, searches } from '../data'
+import { Icon } from '../icons'
+import { Ask, vars } from '../shared'
 
-const format = (lead: Lead, n: number) => `${lead.prefix ?? ''}${Math.round(n).toLocaleString('en-US')}${lead.suffix ?? ''}`
-
-/** The project's own figure. The page ships it finished; in view it counts once from where the client started. */
-function Result({ lead, project }: { lead: Lead, project: Project }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const num = useRef<HTMLSpanElement>(null)
-
-  useEffect(() => {
-    const el = ref.current, out = num.current
-    if (!el || !out || prefersStill() || el.getBoundingClientRect().top < window.innerHeight) return
-    el.classList.add('is-armed')
-    out.textContent = format(lead, lead.from)
-    let raf = 0
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      io.disconnect()
-      el.classList.remove('is-armed')
-      const start = performance.now(), dur = 1600
-      const tick = (now: number) => {
-        const p = Math.min(1, Math.max(0, (now - start) / dur))
-        out.textContent = format(lead, lead.from + (lead.to - lead.from) * (1 - Math.pow(1 - p, 4)))
-        if (p < 1) raf = requestAnimationFrame(tick)
-      }
-      raf = requestAnimationFrame(tick)
-    }, { threshold: 0.6 })
-    io.observe(el)
-    return () => { io.disconnect(); cancelAnimationFrame(raf); el.classList.remove('is-armed'); out.textContent = format(lead, lead.to) }
-  }, [lead])
-
-  return (
-    <div ref={ref} className="result" style={{ '--from': lead.from / lead.max, '--to': lead.to / lead.max } as CSSProperties}>
-      <p className="result__figure" aria-hidden="true"><span ref={num}>{format(lead, lead.to)}</span></p>
-      <div className="result__bars" aria-hidden="true">
-        {lead.bars && lead.from > 0 && <div className="bar bar--before"><i /><span>{lead.bars[0]}</span></div>}
-        <div className="bar bar--after"><i />{lead.bars && <span>{lead.bars[1]}</span>}</div>
-      </div>
-      <p className="result__line">{project.outcome[0]}</p>
-    </div>
-  )
-}
-
-const List = ({ title, items, as: Title = 'h4' }: { title: string, items: string[], as?: 'h4' | 'h5' }) => (
-  <div className="list">
-    <Title>{title}</Title>
-    <ul>{items.map(s => <li key={s}>{s}</li>)}</ul>
-  </div>
-)
+const list = (items: string[]) => items.map(x => <li key={x}>{x}</li>)
 
 export default function Work() {
-  const byId = (id: number) => projects.find(p => p.id === id)!
-  const leadIds = new Set(leads.map(l => l.id))
+  const [first] = projects
   return (
-    <section id="portfolio" className="work">
+    <section className="work" id="portfolio" aria-labelledby="q-portfolio">
       <div className="wrap">
-        <h2 className="rise">Four projects and what changed</h2>
-        <ul className="stack" style={{ '--count': leads.length } as CSSProperties}>
-          {leads.map((lead, i) => {
-            const p = byId(lead.id)
-            return (
-              <li key={p.id} className="case" style={{ '--i': i } as CSSProperties}>
-                <article className={`case__panel case__panel--${lead.tone}`}>
-                  <header className="case__head">
-                    <span className="case__logo"><img src={p.logo} alt="" loading="lazy" decoding="async" /></span>
-                    <div>
-                      <h3>{p.name}</h3>
-                      <p>{p.intro}</p>
-                    </div>
-                  </header>
-                  <Result lead={lead} project={p} />
-                  <div className="case__detail">
-                    <List title="Strategy" items={p.strategy} />
-                    <List title="Outcome" items={p.outcome.slice(1)} />
-                  </div>
-                </article>
-              </li>
-            )
-          })}
-        </ul>
-
-        <div className="more">
-          <h3 className="more__title rise">Six more clients</h3>
-          <div className="rows">
-            {projects.filter(p => !leadIds.has(p.id)).map(p => (
-              <details key={p.id} className="row rise">
-                <summary>
-                  <span className={`row__logo row__logo--${p.id}`}><img src={p.logo} alt="" loading="lazy" decoding="async" /></span>
-                  <h4 className="row__name">{p.name}</h4>
-                  <span className="row__line">{p.outcome[0]}</span>
-                  <span className="row__type">{p.types.join(' + ')}</span>
-                  <Plus className="row__icon" size={20} aria-hidden="true" />
-                </summary>
-                <div className="row__body">
-                  <p>{p.intro}</p>
-                  <List as="h5" title="Strategy" items={p.strategy} />
-                  <List as="h5" title="Outcome" items={p.outcome.slice(1)} />
+        <Ask of="portfolio" />
+        <div className="finder">
+          <form className="finder__form up" role="search">
+            <div className="field">
+              <Icon name="search" size={22} />
+              <label className="sr" htmlFor="find">Search my client work</label>
+              <input id="find" name="find" type="search" placeholder="Search my clients" autoComplete="off" spellCheck={false} enterKeyHint="search" />
+              <button type="button" className="round" id="auto" aria-label="Pause the example searches"><Icon name="pause" /></button>
+            </div>
+            <div className="chips" role="group" aria-label="Example searches">
+              {searches.map(s => <button key={s} type="button" aria-pressed="false">{s}</button>)}
+            </div>
+            <p className="finder__state" role="status" />
+          </form>
+          {/* The panel starts on the first client; enhance.ts refills it from the row that ranks first or is pressed. */}
+          <article className="top on-field finder__top up" aria-labelledby="top-name">
+            <div className="top__head">
+              <h3 id="top-name">{first.name}</h3>
+              <span className="top__logo"><img src={first.logo} width={first.w} height={first.h} alt="" /></span>
+            </div>
+            <div className="top__sum">
+              <div><p className="answer top__fig">{first.figure}</p><p className="top__line">{first.line}</p></div>
+              <div className="bars" aria-hidden="true"><i style={vars({ v: 0.333 })} /><i style={vars({ v: 1 })} /></div>
+            </div>
+            <ul className="top__did">{list(first.did)}</ul>
+            <details className="more">
+              <summary><Icon name="plus" size={18} />About this project</summary>
+              <p className="top__intro">{first.intro}</p>
+              <ul className="top__out">{list(first.outcome)}</ul>
+            </details>
+          </article>
+          <ol className="finder__list">
+            {projects.map((p, i) => (
+              <li key={p.name} className="hit up" style={vars({ i })} data-types={p.types} data-logo={p.logo} data-w={p.w} data-h={p.h}
+                data-dark={p.dark ? '' : undefined} data-fig={p.figure} data-words={p.words ? '' : undefined} data-bars={p.bars?.join(',')}>
+                <button type="button" className="hit__row" aria-pressed={i === 0}><b>{p.name}</b><span>{p.result}</span></button>
+                <div className="hit__more">
+                  <p className="hit__line">{p.line}</p>
+                  <ul className="hit__did">{list(p.did)}</ul>
+                  <p className="hit__intro">{p.intro}</p>
+                  <ul className="hit__out">{list(p.outcome)}</ul>
                 </div>
-              </details>
+              </li>
             ))}
-          </div>
-          <p className="more__names rise">Also worked with {moreProjects.slice(0, -1).join(', ')} and {moreProjects[moreProjects.length - 1]}.</p>
+          </ol>
         </div>
+        <p className="work__also up">Also worked with Multimedia Kingdom, Tavaas Clothing, Moriom Rent a Car, Ship International Hospital and Apple Gadgets.</p>
       </div>
     </section>
   )

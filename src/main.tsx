@@ -1,15 +1,9 @@
-import { StrictMode } from 'react'
-import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import { enhance } from './enhance'
 
 const root = document.getElementById('root')!
-const app = (
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
 
-// The production build ships pre-rendered HTML (see scripts/prerender.mjs); attach to it instead of re-rendering.
-if (root.firstElementChild) hydrateRoot(root, app)
-else createRoot(root).render(app)
+// The build ships finished HTML (scripts/prerender.mjs), so visitors never download React.
+// The dev server has no such HTML and draws the page first.
+if (import.meta.env.DEV && !root.firstElementChild) import('./dev-render').then(m => { m.draw(root); enhance() })
+else enhance()

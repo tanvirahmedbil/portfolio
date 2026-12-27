@@ -1,99 +1,33 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { growthSnaps } from '../data'
-import { prefersStill } from '../motion'
-
-type Snap = typeof growthSnaps[number]
-type WithTransition = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
-
-const LEAD = growthSnaps.findIndex(s => s.caption.startsWith('Organic search spike'))
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+import { snapshots } from '../data'
+import { Icon } from '../icons'
+import { Ask } from '../shared'
 
 export default function Growth() {
-  const [active, setActive] = useState<Snap | null>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const source = useRef<HTMLImageElement | null>(null)
-  const rail = useRef<HTMLUListElement>(null)
-  const [edge, setEdge] = useState({ start: true, end: false })
-
-  useIsoLayoutEffect(() => {
-    const d = dialog.current
-    if (!d) return
-    if (active && !d.open) d.showModal()
-    if (!active && d.open) d.close()
-  }, [active])
-
-  // The screenshot grows out of the thumbnail that was pressed and returns to it (View Transitions, where supported).
-  const morph = useCallback((next: Snap | null) => {
-    const doc = document as WithTransition
-    const img = source.current
-    if (!doc.startViewTransition || prefersStill() || !img) { setActive(next); return }
-    if (next) img.style.viewTransitionName = 'snap'
-    const run = doc.startViewTransition(() => {
-      flushSync(() => setActive(next))
-      img.style.viewTransitionName = next ? '' : 'snap'
-    })
-    run.finished.finally(() => { img.style.viewTransitionName = '' })
-  }, [])
-  const open = (snap: Snap) => (e: React.MouseEvent<HTMLButtonElement>) => {
-    source.current = e.currentTarget.querySelector('img')
-    morph(snap)
-  }
-  const close = () => morph(null)
-
-  const onRail = () => {
-    const r = rail.current
-    if (r) setEdge({ start: r.scrollLeft < 8, end: r.scrollLeft + r.clientWidth > r.scrollWidth - 8 })
-  }
-  const nudge = (dir: 1 | -1) => {
-    const r = rail.current
-    const card = r?.querySelector('li')
-    if (r && card) r.scrollBy({ left: dir * (card.clientWidth + 24), behavior: prefersStill() ? 'auto' : 'smooth' })
-  }
-
-  const lead = growthSnaps[LEAD]
+  const [first] = snapshots
   return (
-    <section id="growth" className="growth">
-      <div className="wrap">
-        <div className="growth__head rise">
-          <h2>The dashboards behind it</h2>
-          <p className="lead">Selected performance snapshots from real client accounts.</p>
+    <section className="proof" id="growth" aria-labelledby="q-growth">
+      <div className="wrap proof__head">
+        <Ask of="growth" />
+        <div className="proof__nav">
+          <button type="button" className="round" data-go="-1" aria-label="Previous dashboard"><Icon name="prev" /></button>
+          <button type="button" className="round" data-go="1" aria-label="Next dashboard"><Icon name="next" /></button>
         </div>
-        <figure className="shot">
-          <button type="button" className="shot__btn" onClick={open(lead)} aria-label={`Enlarge: ${lead.caption}`}>
-            <img src={lead.img} alt={lead.alt} width={1920} height={991} loading="lazy" decoding="async" />
-          </button>
-          <figcaption><strong>{lead.caption}</strong> <span>{lead.tags.join(', ')}</span></figcaption>
-        </figure>
       </div>
-
-      <ul ref={rail} className="rail" onScroll={onRail} tabIndex={0} aria-label="More account snapshots">
-        {growthSnaps.map((snap, i) => i === LEAD ? null : (
-          <li key={i}>
-            <figure>
-              <button type="button" className="snap" onClick={open(snap)} aria-label={`Enlarge: ${snap.caption}`}>
-                <img src={snap.img} alt={snap.alt} loading="lazy" decoding="async" />
+      <div className="rail" tabIndex={0} role="region" aria-label="Performance snapshots from real client accounts">
+        <ul>
+          {snapshots.map(s => (
+            <li key={s.img}>
+              <button type="button" className="shot">
+                <span className="shot__pic"><img src={s.img} width={s.w} height={s.h} alt={s.alt} loading="lazy" decoding="async" /></span>
+                <span className="shot__cap"><b>{s.figure}</b><span>{s.text}</span></span>
               </button>
-              <figcaption><strong>{snap.caption}</strong> <span>{snap.tags.join(', ')}</span></figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-      <div className="wrap rail__nav">
-        <button type="button" className="round-btn" onClick={() => nudge(-1)} disabled={edge.start} aria-label="Previous snapshots"><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="round-btn" onClick={() => nudge(1)} disabled={edge.end} aria-label="Next snapshots"><ChevronRight size={20} aria-hidden="true" /></button>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <dialog ref={dialog} className="lightbox" aria-label={active?.caption ?? 'Snapshot'}
-        onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === e.currentTarget) close() }}>
-        {active && (
-          <figure>
-            <img src={active.img} alt={active.alt} />
-            <figcaption><strong>{active.caption}</strong> <span>{active.tags.join(', ')}</span></figcaption>
-            <button type="button" className="round-btn lightbox__close" onClick={close} aria-label="Close"><X size={20} aria-hidden="true" /></button>
-          </figure>
-        )}
+      <dialog className="zoom" aria-label="Dashboard, full size">
+        <div className="zoom__bar"><p /><button type="button" className="round" aria-label="Close"><Icon name="close" /></button></div>
+        <img src={first.img} width={first.w} height={first.h} alt="" loading="lazy" />
       </dialog>
     </section>
   )
