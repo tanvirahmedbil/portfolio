@@ -11,3 +11,4 @@ export function render() {
     </StrictMode>,
   )
 }
+export { schema } from './schema'

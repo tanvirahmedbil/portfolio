@@ -1,12 +1,15 @@
 import { faqs } from '../data'
 import { Icon } from '../icons'
 import { Ask, vars } from '../shared'
-import { CV, EMAIL } from '../site'
+import { CV, EMAIL, PHONE, PROFILES, SITE } from '../site'
 
 export function FAQ() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': `${SITE}#faqpage`,
+    isPartOf: { '@id': `${SITE}#webpage` },
+    inLanguage: 'en',
     mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   }
   return (
@@ -28,11 +31,6 @@ export function FAQ() {
 }
 
 const STRIPES = [18, 9, 30, 16, 42, 26, 38, 54, 48, 66, 60, 78, 88, 100]
-const LINKS = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tanvir-ahmed-37287a173/' },
-  { label: 'X', href: 'https://twitter.com/TanvirAhmed_seo' },
-  { label: 'Facebook', href: 'https://facebook.com/tanvirahmeddm/' },
-]
 
 export function Contact() {
   return (
@@ -49,8 +47,8 @@ export function Contact() {
           <footer className="end__foot">
             <p>© <span id="year">{new Date().getFullYear()}</span> Md. Tanvir Ahmed, Dhaka</p>
             <ul>
-              <li><a href="tel:+8801730699144">+8801730699144</a></li>
-              {LINKS.map(l => <li key={l.label}><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
+              <li><a href={`tel:${PHONE}`}>{PHONE}</a></li>
+              {PROFILES.map(l => <li key={l.label}><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
             </ul>
           </footer>
         </div>
