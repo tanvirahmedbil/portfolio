@@ -64,6 +64,9 @@ export function enhance() {
     const links = $$<HTMLAnchorElement>('a', list), sections = links.map(a => $(a.hash))
     const names = links.map((a, i) => i ? a.textContent! : 'Jump to a question')
     let now = 0, typing = 0
+    // A phone's bar is too narrow for a whole question, so there the label stays as it is.
+    const narrow = matchMedia('(max-width: 40rem)'), shown = (i: number) => names[narrow.matches ? 0 : i]
+    let said = names[0]
     const say = (text: string) => {
       clearInterval(typing)
       if (still) { label.textContent = text; return }
@@ -72,8 +75,9 @@ export function enhance() {
     }
     const mark = (i: number) => {
       links.forEach((a, k) => k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
-      btn.setAttribute('aria-label', `${names[i]}. Open the list of questions`)
-      if (i !== now) { now = i; say(names[i]) }
+      btn.setAttribute('aria-label', `${shown(i)}. Open the list of questions`)
+      now = i
+      if (shown(i) !== said) { said = shown(i); say(said) }
     }
     mark(0)
     // Read the position itself, so a resize or a jump can never leave the wrong question showing.
